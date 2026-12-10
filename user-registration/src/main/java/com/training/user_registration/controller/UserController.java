@@ -43,7 +43,7 @@ public class UserController {
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<UserResponse>> getUserById(@PathVariable Integer id) {
         return ResponseEntity.ok(
-                ApiResponse.success("User retrieved successfully", userService.getUserById(id)));
+                ApiResponse.success("User retrieved successfully", userService.getUserById(id.toString())));
     }
 
     @Operation(summary = "Update user details")
@@ -52,13 +52,13 @@ public class UserController {
             @PathVariable Integer id,
             @Valid @RequestBody UpdateUserRequest request) {
         return ResponseEntity.ok(
-                ApiResponse.success("User updated successfully", userService.updateUser(id, request)));
+            ApiResponse.success("User updated successfully", userService.updateUser(id.toString(), request)));
     }
 
     @Operation(summary = "Delete a user")
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteUser(@PathVariable Integer id) {
-        userService.deleteUser(id);
+        userService.deleteUser(id.toString());
         return ResponseEntity.ok(ApiResponse.success("User deleted successfully", null));
     }
 }
