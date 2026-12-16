@@ -14,6 +14,12 @@ public class AuthController {
     @PostMapping("/register")
     public AuthResponse register(@Valid @RequestBody RegisterRequest request) { return auth.register(request); }
 
-    @PostMapping("/login")
-    public AuthResponse login(@Valid @RequestBody LoginRequest request) { return auth.login(request); }
+@PostMapping("/login")
+public AuthResponse login(@Valid @RequestBody LoginRequest request) {
+
+    System.out.println("========== LOGIN CONTROLLER REACHED ==========");
+    System.out.println("Email: " + request.email());
+
+    return auth.login(request);
+}
 }

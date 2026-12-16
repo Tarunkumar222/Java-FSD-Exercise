@@ -28,13 +28,25 @@ public class AuthService {
         return response(user);
     }
 
-    public AuthResponse login(LoginRequest request) {
-        AppUser user = users.findByEmailIgnoreCase(request.email())
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password"));
-        if (!encoder.matches(request.password(), user.getPassword()))
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
-        return response(user);
+ public AuthResponse login(LoginRequest request) {
+
+    String email = request.email().trim().toLowerCase();
+
+    AppUser user = users.findByEmailIgnoreCase(email)
+        .orElseThrow(() -> new ResponseStatusException(
+            HttpStatus.UNAUTHORIZED,
+            "Invalid email or password"
+        ));
+
+    if (!encoder.matches(request.password(), user.getPassword())) {
+        throw new ResponseStatusException(
+            HttpStatus.UNAUTHORIZED,
+            "Invalid email or password"
+        );
     }
+
+    return response(user);
+}
 
     private AuthResponse response(AppUser user) {
         return new AuthResponse(jwt.generateToken(user.getEmail(), user.getRole().name()),
