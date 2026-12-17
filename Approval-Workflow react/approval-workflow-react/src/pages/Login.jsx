@@ -1,6 +1,5 @@
-
 import { useState } from "react";
-import { loginUser } from "../api/authApi";
+import { loginUser, getCurrentUser } from "../api/authApi";
 
 function Login() {
   const [form, setForm] = useState({
@@ -24,12 +23,29 @@ function Login() {
     setLoading(true);
 
     try {
-      const result = await loginUser(form);
-      setMessage(result.message || "Login successful!");
-      window.location.href = "/dashboard";
+      await loginUser(form);
+
+      // Fetch the actual logged-in user's details
+      const response = await getCurrentUser();
+      const user = response.data;
+
+      setMessage("Login successful!");
+
+      // Redirect according to the user's role
+      if (user.role === "REVIEWER") {
+        window.location.href = "/reviewer-dashboard";
+      } else if (user.role === "ADMIN") {
+        window.location.href = "/admin-dashboard";
+      } else {
+        window.location.href = "/dashboard";
+      }
+
     } catch (error) {
+      console.error("LOGIN ERROR:", error);
+
       setMessage(
-        error.response?.data?.message || "Login failed. Check your details."
+        error.response?.data?.message ||
+        "Login failed. Check your details."
       );
     } finally {
       setLoading(false);
